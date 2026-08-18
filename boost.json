@@ -8,9 +8,12 @@
     "nightwatch": false,
     "sail": false,
     "skills": [
+        "infer-conventions",
+        "ai-sdk-development",
         "fortify-development",
         "laravel-best-practices",
         "pest-testing",
-        "inertia-vue-development"
+        "inertia-vue-development",
+        "tailwindcss-development"
     ]
 }
