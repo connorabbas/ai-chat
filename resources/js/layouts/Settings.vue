@@ -47,10 +47,7 @@ const items = computed<NavigationMenuItem[]>(() => [
         :title="settingsPageTitle"
         :description="props.description"
     >
-        <UPageHeader
-            :title="settingsPageTitle"
-            :description="props.description"
-        />
+        <UPageHeader :description="props.description" />
 
         <UPage>
             <template #left>

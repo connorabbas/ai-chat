@@ -8,11 +8,6 @@ import AppLayout from '@/layouts/app/Index.vue'
         description="This is your authenticated application area."
     >
         <UPage>
-            <UPageHeader
-                title="Dashboard"
-                description="This is your authenticated application area."
-            />
-
             <UPageBody>
                 <UPageCard
                     title="Welcome to the Laravel + Nuxt UI Starter Kit"
