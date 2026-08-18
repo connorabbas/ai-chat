@@ -35,3 +35,6 @@ yarn-error.log
 auto-imports.d.ts
 components.d.ts
 *.tsbuildinfo
+
+# AI
+.agents/skills
