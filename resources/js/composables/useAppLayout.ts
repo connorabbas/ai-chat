@@ -3,6 +3,10 @@ import { router, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import { route } from '@/utils/route'
 
+export type ConversationNavigationItem = NavigationMenuItem & {
+    conversation: App.Data.ConversationData
+}
+
 export function useAppLayout() {
     const page = usePage()
 
@@ -18,9 +22,30 @@ export function useAppLayout() {
 
     const user = computed(() => page.props.auth.user)
 
+    const conversationItems = computed<ConversationNavigationItem[]>(() => {
+        const activeConversationId = currentPath.value.match(/^\/chat\/([^/]+)$/)?.[1]
+
+        return page.props.chat.conversations.map((conversation) => ({
+            label: conversation.title,
+            icon: 'i-lucide-message-square',
+            to: route('chat.show', { conversation: conversation.id }),
+            active: conversation.id === activeConversationId,
+            conversation,
+            tooltip: {
+                text: conversation.title,
+            },
+        }))
+    })
+
     const navMenuItems = computed<NavigationMenuItem[][]>(() => {
         return [
             [
+                {
+                    label: 'New Chat',
+                    icon: 'i-lucide-square-pen',
+                    to: route('chat.index'),
+                    active: currentRoute.value === 'chat.index'
+                },
                 {
                     label: 'Home',
                     icon: 'i-lucide-house',
@@ -32,14 +57,6 @@ export function useAppLayout() {
                     icon: 'i-lucide-layout-dashboard',
                     to: route('dashboard'),
                     active: currentRoute.value === 'dashboard'
-                }
-            ],
-            [
-                {
-                    label: 'Laravel Docs',
-                    icon: 'i-lucide-book-open',
-                    to: 'https://laravel.com/docs/12.x',
-                    target: '_blank'
                 }
             ]
         ]
@@ -73,6 +90,7 @@ export function useAppLayout() {
         appName,
         subPageNavItems,
         navMenuItems,
+        conversationItems,
         userMenuItems,
         user
     }

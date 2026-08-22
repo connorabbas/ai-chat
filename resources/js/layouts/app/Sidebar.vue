@@ -2,39 +2,28 @@
 import type { NavigationMenuItem } from '@nuxt/ui'
 import { Link } from '@inertiajs/vue3'
 import { computed } from 'vue'
-import { useAppLayout } from '@/composables/useAppLayout'
+import { useAppLayout, type ConversationNavigationItem } from '@/composables/useAppLayout'
 import { useSsrStorage } from '@/composables/useSsrStorage'
-import AppLogo from '@/components/AppLogo.vue'
 import LaravelLogo from '@/components/LaravelLogo.vue'
 import FlashAlerts from '@/components/FlashAlerts.vue'
+import ConversationActions from '@/components/chat/ConversationActions.vue'
 
 const props = defineProps<{
     pageTitle?: string
     subPageNavItems?: NavigationMenuItem[]
 }>()
 
-const { subPageNavItems: defaultSubPageNavItems, navMenuItems, userMenuItems, user } = useAppLayout()
+const { subPageNavItems: defaultSubPageNavItems, navMenuItems, conversationItems, userMenuItems, user } = useAppLayout()
 
 const pageTitle = computed(() => props.pageTitle ?? 'Application')
 const resolvedSubPageNavItems = computed(() => props.subPageNavItems ?? defaultSubPageNavItems.value)
 
 const sidebarCollapsed = useSsrStorage('sidebar-collapsed', false)
 
-const groups = computed(() => [
-    {
-        id: 'links',
-        label: 'Go to',
-        items: navMenuItems.value
-            .flat()
-            .filter((item) => item.label && item.to)
-            .map((item) => ({
-                label: item.label,
-                icon: item.icon,
-                to: item.to,
-                target: item.target
-            }))
-    }
-])
+function isConversationNavigationItem(item: NavigationMenuItem): item is ConversationNavigationItem {
+    return 'conversation' in item
+}
+
 </script>
 
 <template>
@@ -48,7 +37,10 @@ const groups = computed(() => [
             :ui="{ footer: 'lg:border-t lg:border-default' }"
         >
             <template #header="{ collapsed }">
-                <div class="flex w-full justify-center">
+                <div
+                    class="flex w-full p-2"
+                    :class="{ 'justify-center': collapsed }"
+                >
                     <Link
                         href="/"
                         aria-label="Application logo"
@@ -57,20 +49,20 @@ const groups = computed(() => [
                             v-if="collapsed"
                             class="block h-6 lg:h-8 w-auto fill-current"
                         />
-                        <AppLogo
+                        <div
                             v-else
-                            class="h-6 w-auto shrink-0"
-                        />
+                            class="flex gap-2 items-center"
+                        >
+                            <LaravelLogo class="block h-6 lg:h-8 w-auto fill-current" />
+                            <div class="font-bold">
+                                LaraChat
+                            </div>
+                        </div>
                     </Link>
                 </div>
             </template>
 
             <template #default="{ collapsed }">
-                <UDashboardSearchButton
-                    :collapsed="collapsed"
-                    class="ring-default bg-transparent"
-                />
-
                 <UNavigationMenu
                     :collapsed="collapsed"
                     :items="navMenuItems[0]"
@@ -79,13 +71,35 @@ const groups = computed(() => [
                     popover
                 />
 
+                <p
+                    v-if="!collapsed"
+                    class="text-dimmed px-2 pt-2 text-xs font-medium"
+                >
+                    Conversations
+                </p>
+
                 <UNavigationMenu
+                    v-if="conversationItems.length > 0"
                     :collapsed="collapsed"
-                    :items="navMenuItems[1]"
+                    :items="conversationItems"
                     orientation="vertical"
                     tooltip
-                    class="mt-auto"
-                />
+                    class="min-h-0 flex-1 overflow-y-auto"
+                >
+                    <template #item-trailing="{ item }">
+                        <ConversationActions
+                            v-if="isConversationNavigationItem(item)"
+                            :conversation="item.conversation"
+                        />
+                    </template>
+                </UNavigationMenu>
+
+                <p
+                    v-else-if="!collapsed"
+                    class="text-muted flex-1 px-2 text-sm"
+                >
+                    Your conversations will appear here.
+                </p>
             </template>
 
             <template #footer="{ collapsed }">
@@ -116,8 +130,6 @@ const groups = computed(() => [
             </template>
         </UDashboardSidebar>
 
-        <UDashboardSearch :groups="groups" />
-
         <UDashboardPanel :ui="{ body: 'py-0!' }">
             <template #header>
                 <UDashboardNavbar :title="pageTitle">
@@ -145,6 +157,13 @@ const groups = computed(() => [
                 <FlashAlerts />
 
                 <slot />
+            </template>
+
+            <template
+                v-if="$slots.footer"
+                #footer
+            >
+                <slot name="footer" />
             </template>
         </UDashboardPanel>
     </UDashboardGroup>

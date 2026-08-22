@@ -9,8 +9,13 @@ export interface ConfigProps {
     timezone: string
 }
 
+export interface ChatProps {
+    conversations: App.Data.ConversationData[]
+}
+
 export type SharedPageProps<T extends Record<string, unknown> = Record<string, unknown>> = T & {
     auth: AuthProps
+    chat: ChatProps
     config: ConfigProps
     currentRouteName: string | null
     queryParams: Record<string, string | string[]>

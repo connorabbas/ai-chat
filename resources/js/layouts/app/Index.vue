@@ -26,6 +26,9 @@ const props = defineProps<{
                 <slot name="actions" />
             </template>
             <slot />
+            <template #footer>
+                <slot name="footer" />
+            </template>
         </AppLayout>
     </div>
 </template>
