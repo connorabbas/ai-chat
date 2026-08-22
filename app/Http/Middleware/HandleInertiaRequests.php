@@ -2,11 +2,14 @@
 
 namespace App\Http\Middleware;
 
+use App\Data\ConversationData;
 use App\Data\UserData;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Middleware;
+use Laravel\Ai\Models\Conversation;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -46,6 +49,15 @@ class HandleInertiaRequests extends Middleware
             'config' => [
                 'appName' => config('app.name'),
                 'timezone' => config('app.timezone'),
+            ],
+            'chat' => [
+                'conversations' => fn () => $request->user() instanceof User
+                    ? $request->user()->conversations()
+                        ->latest('updated_at')
+                        ->limit(50)
+                        ->get(['id', 'title'])
+                        ->map(fn (Conversation $conversation): ConversationData => ConversationData::from($conversation))
+                    : [],
             ],
             'currentRouteName' => fn () => $request->route()?->getName(),
             'queryParams' => Inertia::always($request->query()),

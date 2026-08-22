@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\TwoFactorAuthenticationController;
@@ -11,6 +12,10 @@ Route::get('/', function () {
 })->name('index');
 
 Route::middleware('auth')->group(function () {
+    Route::resource('chat', ChatController::class)
+        ->only(['index', 'show', 'store', 'update', 'destroy'])
+        ->parameters(['chat' => 'conversation']);
+
     Route::get('/dashboard', function () {
         return Inertia::render('Dashboard');
     })->name('dashboard');

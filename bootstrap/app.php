@@ -69,6 +69,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 )->back();
             }
 
+            if ($statusCode === 422) {
+                return $response;
+            }
+
             if ($statusCode >= 400) {
                 $errorMetadata = $resolveErrorMetadata($statusCode);
                 $statusText = Response::$statusTexts[$statusCode] ?? 'Error';
