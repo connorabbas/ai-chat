@@ -43,6 +43,7 @@ export default defineConfig(({ mode }) => {
             }),
             ui({
                 router: 'inertia',
+                prose: true,
                 components: {
                     dirs: [
                         'resources/js/components',
