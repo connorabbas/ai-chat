@@ -8,6 +8,7 @@ services:
         GROUP_ID: '${GROUP_ID:-1000}'
     extra_hosts:
       - 'host.docker.internal:host-gateway'
+      - 'ollama.localhost:host-gateway'
     #ports:
       #- '${VITE_APP_PORT:-5173}:${VITE_APP_PORT:-5173}' # Not necessarily required for dev containers (auto port forwarding)
     environment:
